@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>brief.e-music.win</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --blue: #4a90e2;
+      --blue-dark: #357abd;
+      --green-bg: #e8f5e9;
+      --green-border: #a5d6a7;
+      --green-text: #2e7d32;
+      --yellow-bg: #fff8e1;
+      --yellow-border: #f9a825;
+      --yellow-text: #5d4037;
+      --red-bg: #fce4ec;
+      --red-border: #e91e63;
+      --red-text: #880e4f;
+      --border: #e0e0e0;
+      --text: #1a1a2e;
+      --muted: #666;
+      --radius: 8px;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #f8f9fa;
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 32px 16px 64px;
+    }
+
+    /* Header */
+    .header {
+      text-align: center;
+      margin-bottom: 36px;
+    }
+    .header h1 {
+      font-size: 1.9rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      color: var(--text);
+    }
+    .header p {
+      color: var(--muted);
+      margin-top: 6px;
+      font-size: 0.95rem;
+    }
+
+    /* URL bar */
+    .url-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 24px;
+    }
+    .url-input {
+      flex: 1;
+      padding: 12px 16px;
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      font-size: 1rem;
+      outline: none;
+      transition: border-color 0.15s;
+      background: white;
+    }
+    .url-input:focus { border-color: var(--blue); }
+    .btn {
+      padding: 12px 22px;
+      border: none;
+      border-radius: var(--radius);
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, opacity 0.15s;
+      white-space: nowrap;
+    }
+    .btn-primary { background: var(--blue); color: white; }
+    .btn-primary:hover { background: var(--blue-dark); }
+    .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    /* State panels */
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    /* Spinner */
+    .spinner-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 18px 4px;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+    .spinner-ring {
+      width: 22px;
+      height: 22px;
+      border: 3px solid var(--border);
+      border-top-color: var(--blue);
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+      flex-shrink: 0;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Notice banners */
+    .notice {
+      padding: 14px 16px;
+      border-radius: var(--radius);
+      font-size: 0.95rem;
+      line-height: 1.5;
+      border: 1px solid;
+    }
+    .notice-warning {
+      background: var(--yellow-bg);
+      border-color: var(--yellow-border);
+      color: var(--yellow-text);
+    }
+    .notice-error {
+      background: var(--red-bg);
+      border-color: var(--red-border);
+      color: var(--red-text);
+    }
+
+    /* Card container for captions-found content */
+    .card {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin-bottom: 16px;
+    }
+
+    .video-title {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 16px;
+      line-height: 1.4;
+    }
+
+    /* Language chips */
+    .section-label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 8px;
+    }
+    .chips-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 22px;
+    }
+    .chip {
+      padding: 3px 11px;
+      background: var(--green-bg);
+      border: 1px solid var(--green-border);
+      border-radius: 12px;
+      font-size: 0.82rem;
+      color: var(--green-text);
+      font-weight: 500;
+    }
+
+    /* Options */
+    .options-label {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 10px;
+    }
+    .option-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 14px;
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 8px;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+      user-select: none;
+    }
+    .option-row:hover { border-color: var(--blue); }
+    .option-row.selected {
+      border-color: var(--blue);
+      background: #f0f7ff;
+    }
+    .option-row input[type="radio"] {
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+      accent-color: var(--blue);
+      flex-shrink: 0;
+    }
+    .option-row label {
+      cursor: pointer;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .lang-select {
+      padding: 3px 8px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      background: white;
+    }
+    .lang-select:focus { outline: 1px solid var(--blue); }
+
+    .process-btn-wrap { margin-top: 20px; }
+    .btn-process {
+      width: 100%;
+      padding: 14px;
+      background: var(--blue);
+      color: white;
+      border: none;
+      border-radius: var(--radius);
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .btn-process:hover { background: var(--blue-dark); }
+
+    /* Results */
+    .results-card {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .tabs-bar {
+      display: flex;
+      border-bottom: 2px solid var(--border);
+      background: #fafafa;
+      overflow-x: auto;
+    }
+    .tab-btn {
+      padding: 10px 18px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--muted);
+      cursor: pointer;
+      border: none;
+      background: none;
+      border-bottom: 3px solid transparent;
+      margin-bottom: -2px;
+      transition: color 0.15s, border-color 0.15s;
+      white-space: nowrap;
+    }
+    .tab-btn:hover { color: var(--blue); }
+    .tab-btn.active { color: var(--blue); border-bottom-color: var(--blue); }
+    .tab-panel {
+      display: none;
+      padding: 20px;
+      white-space: pre-wrap;
+      line-height: 1.7;
+      font-size: 0.95rem;
+      color: #333;
+      max-height: 60vh;
+      overflow-y: auto;
+    }
+    .tab-panel.active { display: block; }
+
+    /* Back button */
+    .back-link {
+      display: inline-block;
+      margin-bottom: 16px;
+      color: var(--blue);
+      cursor: pointer;
+      font-size: 0.9rem;
+      text-decoration: underline;
+    }
+
+    @media (max-width: 560px) {
+      .url-row { flex-direction: column; }
+      .btn-primary { width: 100%; text-align: center; }
+      .header h1 { font-size: 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <!-- Header -->
+  <div class="header">
+    <h1>brief.e-music.win</h1>
+    <p>Paste a YouTube URL to summarize or translate its transcript</p>
+  </div>
+
+  <!-- URL Input -->
+  <div class="url-row">
+    <input
+      type="text"
+      id="urlInput"
+      class="url-input"
+      placeholder="https://www.youtube.com/watch?v=…"
+      autocomplete="off"
+      spellcheck="false"
+    />
+    <button class="btn btn-primary" id="goBtn">Go</button>
+  </div>
+
+  <!-- Panel: loading captions -->
+  <div class="panel" id="panelLoading">
+    <div class="spinner-row">
+      <div class="spinner-ring"></div>
+      <span id="loadingMsg">Checking for captions…</span>
+    </div>
+  </div>
+
+  <!-- Panel: no captions -->
+  <div class="panel" id="panelNoCaptions">
+    <div class="notice notice-warning">
+      ⚠️ This video has no closed captions.<br />
+      <strong>Audio transcription is on the roadmap</strong> — we'll support videos without captions soon.
+    </div>
+  </div>
+
+  <!-- Panel: error -->
+  <div class="panel" id="panelError">
+    <div class="notice notice-error" id="errorText">Something went wrong.</div>
+  </div>
+
+  <!-- Panel: captions found — show options -->
+  <div class="panel" id="panelOptions">
+    <div class="card">
+      <div class="video-title" id="videoTitle"></div>
+
+      <div class="section-label">Available languages</div>
+      <div class="chips-row" id="langChips"></div>
+
+      <div class="options-label">What would you like?</div>
+
+      <div class="option-row" id="opt1" data-value="summarize">
+        <input type="radio" name="pipeline" id="r1" value="summarize" />
+        <label for="r1">Summary only</label>
+      </div>
+
+      <div class="option-row" id="opt2" data-value="summarize_translate">
+        <input type="radio" name="pipeline" id="r2" value="summarize_translate" />
+        <label for="r2">
+          Summary → Translate to
+          <select class="lang-select" id="lang2"></select>
+        </label>
+      </div>
+
+      <div class="option-row" id="opt3" data-value="translate">
+        <input type="radio" name="pipeline" id="r3" value="translate" />
+        <label for="r3">
+          Translate full transcript to
+          <select class="lang-select" id="lang3"></select>
+        </label>
+      </div>
+
+      <div class="option-row" id="opt4" data-value="translate_summarize">
+        <input type="radio" name="pipeline" id="r4" value="translate_summarize" />
+        <label for="r4">
+          Translate → Summarize in
+          <select class="lang-select" id="lang4"></select>
+        </label>
+      </div>
+
+      <div class="process-btn-wrap">
+        <button class="btn-process" id="processBtn">Process →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Panel: processing (AI running) -->
+  <div class="panel" id="panelProcessing">
+    <div class="spinner-row">
+      <div class="spinner-ring"></div>
+      <span id="processingMsg">Processing…</span>
+    </div>
+  </div>
+
+  <!-- Panel: results -->
+  <div class="panel" id="panelResults">
+    <span class="back-link" id="backLink">← Start over</span>
+    <div class="results-card">
+      <div class="tabs-bar" id="tabsBar"></div>
+      <div id="tabPanels"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  const LANGUAGES = [
+    { code: 'af', name: 'Afrikaans' },
+    { code: 'ar', name: 'Arabic' },
+    { code: 'zh', name: 'Chinese (Simplified)' },
+    { code: 'zh-TW', name: 'Chinese (Traditional)' },
+    { code: 'cs', name: 'Czech' },
+    { code: 'da', name: 'Danish' },
+    { code: 'nl', name: 'Dutch' },
+    { code: 'en', name: 'English' },
+    { code: 'fi', name: 'Finnish' },
+    { code: 'fr', name: 'French' },
+    { code: 'de', name: 'German' },
+    { code: 'el', name: 'Greek' },
+    { code: 'he', name: 'Hebrew' },
+    { code: 'hi', name: 'Hindi' },
+    { code: 'hu', name: 'Hungarian' },
+    { code: 'id', name: 'Indonesian' },
+    { code: 'it', name: 'Italian' },
+    { code: 'ja', name: 'Japanese' },
+    { code: 'ko', name: 'Korean' },
+    { code: 'ms', name: 'Malay' },
+    { code: 'no', name: 'Norwegian' },
+    { code: 'fa', name: 'Persian' },
+    { code: 'pl', name: 'Polish' },
+    { code: 'pt', name: 'Portuguese' },
+    { code: 'ro', name: 'Romanian' },
+    { code: 'ru', name: 'Russian' },
+    { code: 'sr', name: 'Serbian' },
+    { code: 'sk', name: 'Slovak' },
+    { code: 'es', name: 'Spanish' },
+    { code: 'sv', name: 'Swedish' },
+    { code: 'th', name: 'Thai' },
+    { code: 'tr', name: 'Turkish' },
+    { code: 'uk', name: 'Ukrainian' },
+    { code: 'vi', name: 'Vietnamese' },
+  ];
+
+  const LANG_NAME = Object.fromEntries(LANGUAGES.map(l => [l.code, l.name]));
+
+  function langName(code) {
+    return LANG_NAME[code] || code.toUpperCase();
+  }
+
+  // Populate target language selects
+  const langOpts = LANGUAGES.map(l => `<option value="${l.code}">${l.name}</option>`).join('');
+  ['lang2', 'lang3', 'lang4'].forEach(id => {
+    document.getElementById(id).innerHTML = langOpts;
+    document.getElementById(id).value = 'en';
+  });
+
+  // State helpers
+  function showPanel(id) {
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    if (id) document.getElementById(id).classList.add('active');
+  }
+
+  function showError(msg) {
+    document.getElementById('errorText').textContent = '❌ ' + msg;
+    showPanel('panelError');
+  }
+
+  // Option selection
+  let selectedOption = null;
+
+  document.querySelectorAll('.option-row').forEach(row => {
+    row.addEventListener('click', (e) => {
+      // Don't steal clicks on the select dropdown
+      if (e.target.tagName === 'SELECT' || e.target.tagName === 'OPTION') return;
+      const val = row.dataset.value;
+      selectedOption = val;
+      document.querySelectorAll('.option-row').forEach(r => r.classList.remove('selected'));
+      row.classList.add('selected');
+      row.querySelector('input[type="radio"]').checked = true;
+    });
+  });
+
+  // Stop select clicks from toggling the row
+  document.querySelectorAll('.lang-select').forEach(sel => {
+    sel.addEventListener('click', e => e.stopPropagation());
+  });
+
+  // Go button
+  const goBtn = document.getElementById('goBtn');
+  const urlInput = document.getElementById('urlInput');
+
+  goBtn.addEventListener('click', checkUrl);
+  urlInput.addEventListener('keydown', e => { if (e.key === 'Enter') checkUrl(); });
+
+  let currentUrl = '';
+
+  async function checkUrl() {
+    const url = urlInput.value.trim();
+    if (!url) return;
+
+    currentUrl = url;
+    goBtn.disabled = true;
+    document.getElementById('loadingMsg').textContent = 'Checking for captions…';
+    showPanel('panelLoading');
+
+    try {
+      const res = await fetch('/api/captions?url=' + encodeURIComponent(url));
+      const data = await res.json();
+
+      if (data.status === 'no_captions') {
+        showPanel('panelNoCaptions');
+      } else if (data.status === 'ok') {
+        populateOptions(data);
+        showPanel('panelOptions');
+      } else {
+        showError(data.message || 'Failed to check captions');
+      }
+    } catch (err) {
+      showError('Network error: ' + err.message);
+    } finally {
+      goBtn.disabled = false;
+    }
+  }
+
+  function populateOptions(data) {
+    document.getElementById('videoTitle').textContent = data.videoTitle || '';
+
+    const chips = document.getElementById('langChips');
+    chips.innerHTML = (data.availableLanguages || [])
+      .map(lang => `<span class="chip">${langName(lang)}</span>`)
+      .join('');
+
+    // Reset option selection
+    selectedOption = null;
+    document.querySelectorAll('.option-row').forEach(r => r.classList.remove('selected'));
+    document.querySelectorAll('input[name="pipeline"]').forEach(r => r.checked = false);
+  }
+
+  // Process button
+  document.getElementById('processBtn').addEventListener('click', runProcess);
+  document.getElementById('backLink').addEventListener('click', () => {
+    showPanel('panelOptions');
+  });
+
+  const PIPELINE_MAP = {
+    summarize: ['summarize'],
+    summarize_translate: ['summarize', 'translate'],
+    translate: ['translate'],
+    translate_summarize: ['translate', 'summarize'],
+  };
+
+  const TARGET_LANG_FOR = {
+    summarize_translate: 'lang2',
+    translate: 'lang3',
+    translate_summarize: 'lang4',
+  };
+
+  async function runProcess() {
+    if (!selectedOption) {
+      alert('Please select a processing option first.');
+      return;
+    }
+
+    const pipeline = PIPELINE_MAP[selectedOption];
+    const langSelectId = TARGET_LANG_FOR[selectedOption];
+    const targetLang = langSelectId ? document.getElementById(langSelectId).value : 'en';
+
+    showPanel('panelProcessing');
+    document.getElementById('processingMsg').textContent = 'Starting…';
+
+    try {
+      const response = await fetch('/api/process', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url: currentUrl, pipeline, targetLang }),
+      });
+
+      if (!response.ok || !response.body) {
+        const text = await response.text();
+        showError('Server error: ' + text);
+        return;
+      }
+
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = '';
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split('\n');
+        buffer = lines.pop(); // keep incomplete line
+
+        for (const line of lines) {
+          if (!line.startsWith('data: ')) continue;
+          try {
+            const event = JSON.parse(line.slice(6));
+            handleStreamEvent(event, targetLang);
+          } catch { /* ignore malformed lines */ }
+        }
+      }
+
+      // Process any remaining buffer
+      if (buffer.startsWith('data: ')) {
+        try {
+          const event = JSON.parse(buffer.slice(6));
+          handleStreamEvent(event, targetLang);
+        } catch { /* ignore */ }
+      }
+
+    } catch (err) {
+      showError('Network error: ' + err.message);
+    }
+  }
+
+  function handleStreamEvent(event, targetLang) {
+    if (event.type === 'status') {
+      document.getElementById('processingMsg').textContent = event.message;
+
+    } else if (event.type === 'result') {
+      if (event.status === 'no_captions') {
+        showPanel('panelNoCaptions');
+
+      } else if (event.status === 'error') {
+        showError(event.message || 'Processing failed');
+
+      } else if (event.status === 'ok') {
+        renderResults(event, targetLang);
+        showPanel('panelResults');
+      }
+    }
+  }
+
+  function renderResults(data, targetLang) {
+    const tabs = [];
+    const tLangName = langName(targetLang);
+
+    if (data.summary) {
+      tabs.push({ id: 'summary', label: 'Summary', content: data.summary });
+    }
+    if (data.translatedSummary) {
+      tabs.push({ id: 'translatedSummary', label: `Summary (${tLangName})`, content: data.translatedSummary });
+    }
+    if (data.translatedTranscript) {
+      tabs.push({ id: 'translatedTranscript', label: `Transcript (${tLangName})`, content: data.translatedTranscript });
+    }
+    if (data.transcript) {
+      tabs.push({ id: 'transcript', label: 'Full Transcript', content: data.transcript });
+    }
+
+    const tabsBar = document.getElementById('tabsBar');
+    const tabPanels = document.getElementById('tabPanels');
+
+    tabsBar.innerHTML = tabs.map((t, i) =>
+      `<button class="tab-btn${i === 0 ? ' active' : ''}" data-tab="${t.id}">${escapeHtml(t.label)}</button>`
+    ).join('');
+
+    tabPanels.innerHTML = tabs.map((t, i) =>
+      `<div class="tab-panel${i === 0 ? ' active' : ''}" id="tp_${t.id}">${escapeHtml(t.content)}</div>`
+    ).join('');
+
+    tabsBar.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        tabsBar.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        tabPanels.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('tp_' + btn.dataset.tab).classList.add('active');
+      });
+    });
+  }
+
+  function escapeHtml(text) {
+    return String(text ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+</script>
+</body>
+</html>
